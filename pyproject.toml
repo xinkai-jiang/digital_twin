@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "digital-twin"
+version = "0.1.0"
+description = "A MuJoCo-based digital twin scaffold."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Digital Twin Contributors" }]
+dependencies = [
+  "mujoco>=3.1.0",
+  "numpy>=1.26.0",
+]
+
+[project.urls]
+Homepage = "https://example.com/digital-twin"
+Repository = "https://example.com/digital-twin"
+
+[project.scripts]
+digital-twin = "digital_twin.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.2.0",
+  "pytest-cov>=5.0.0",
+  "ruff>=0.6.0",
+  "mypy>=1.10.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+warn_unused_ignores = true
+mypy_path = ["src"]
+files = ["src/digital_twin/simulation", "src/digital_twin/cli.py"]
+
+[[tool.mypy.overrides]]
+module = ["mujoco", "mujoco.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["digital_twin.simulation.engine", "digital_twin.simulation.twin"]
+disable_error_code = ["import-untyped"]
