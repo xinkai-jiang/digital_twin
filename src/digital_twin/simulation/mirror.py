@@ -7,6 +7,8 @@ import numpy as np
 from digital_twin.io.loader import get_robot_model_spec, load_model_by_id
 from digital_twin.models import RobotModelId, RobotModelSpec
 
+from simpub.sim.mj_publisher import MujocoPublisher
+from simpub.core import XRCavns
 
 @dataclass(frozen=True)
 class RealRobotState:
@@ -29,7 +31,9 @@ class RobotMirror:
         self._arm_qpos_adr = self._resolve_qpos_addresses(spec.arm_joint_names)
         self._arm_qvel_adr = self._resolve_qvel_addresses(spec.arm_joint_names)
         self._gripper_qpos_adr = self._resolve_qpos_addresses(spec.gripper_joint_names)
-
+        self._publisher = MujocoPublisher(self.model, self.data, "192.168.0.117")
+        self._cavns = XRCavns("192.168.0.117")
+        
         self._ee_body_id = mujoco.mj_name2id(
             self.model, mujoco.mjtObj.mjOBJ_BODY, spec.end_effector_body_name
         )
@@ -45,8 +49,8 @@ class RobotMirror:
         data = mujoco.MjData(model)
         return cls(model=model, data=data, spec=spec)
 
-    def apply_state(self, state: RealRobotState) -> None:
-        arm_q = _as_finite_1d_array(state.arm_q, field_name="arm_q")
+    def apply_arm_state(self, _arm_q: np.ndarray, _arm_dq: np.ndarray | None = None) -> None:
+        arm_q = _as_finite_1d_array(_arm_q, field_name="arm_q")
         if arm_q.size != len(self._arm_qpos_adr):
             raise ValueError(
                 f"arm_q length mismatch: expected {len(self._arm_qpos_adr)}, got {arm_q.size}"
@@ -54,14 +58,17 @@ class RobotMirror:
         for idx, value in zip(self._arm_qpos_adr, arm_q, strict=True):
             self.data.qpos[idx] = float(value)
 
-        if state.arm_dq is not None:
-            arm_dq = _as_finite_1d_array(state.arm_dq, field_name="arm_dq")
-            if arm_dq.size != len(self._arm_qvel_adr):
+        if _arm_dq is not None:
+            if _arm_dq.size != len(self._arm_qvel_adr):
                 raise ValueError(
                     f"arm_dq length mismatch: expected {len(self._arm_qvel_adr)}, got {arm_dq.size}"
                 )
-            for idx, value in zip(self._arm_qvel_adr, arm_dq, strict=True):
+            for idx, value in zip(self._arm_qvel_adr, _arm_dq, strict=True):
                 self.data.qvel[idx] = float(value)
+
+
+    def apply_state(self, state: RealRobotState) -> None:
+        self.apply_arm_state(state.arm_q, state.arm_dq)
 
         if state.gripper_command is not None:
             self._apply_gripper(state.gripper_command)

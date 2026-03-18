@@ -7,7 +7,7 @@ name = "digital-twin"
 version = "0.1.0"
 description = "A MuJoCo-based digital twin scaffold."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "Digital Twin Contributors" }]
 dependencies = [
@@ -41,7 +41,7 @@ target-version = "py311"
 select = ["E", "F", "I", "B", "UP", "N"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.9"
 strict = true
 warn_unreachable = true
 warn_unused_ignores = true
