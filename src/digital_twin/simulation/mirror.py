@@ -31,7 +31,7 @@ class RobotMirror:
         self._arm_qpos_adr = self._resolve_qpos_addresses(spec.arm_joint_names)
         self._arm_qvel_adr = self._resolve_qvel_addresses(spec.arm_joint_names)
         self._gripper_qpos_adr = self._resolve_qpos_addresses(spec.gripper_joint_names)
-        self._publisher = MujocoPublisher(self.model, self.data, "192.168.0.117")
+        self._publisher = MujocoPublisher(self.model, self.data, "192.168.0.117", visible_geoms_groups=[0, 1, 2])
         self._cavns = XRCavns("192.168.0.117")
         
         self._ee_body_id = mujoco.mj_name2id(
@@ -65,6 +65,7 @@ class RobotMirror:
                 )
             for idx, value in zip(self._arm_qvel_adr, _arm_dq, strict=True):
                 self.data.qvel[idx] = float(value)
+        mujoco.mj_forward(self.model, self.data)
 
 
     def apply_state(self, state: RealRobotState) -> None:
